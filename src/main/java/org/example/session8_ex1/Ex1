@@ -1,0 +1,12 @@
+Đoạn code ban đầu gây ra 2 lỗi cơ bản vì những nguyên nhân sau:
+
+Lọt khoảng trắng vào Database: Annotation @NotNull chỉ kiểm tra xem giá trị có bị null (không tồn tại) hay không.
+Nó không kiểm tra độ dài chuỗi. Do đó, nếu người dùng nhập một chuỗi rỗng "" hoặc chuỗi chỉ toàn khoảng
+trắng "   ", @NotNull vẫn coi đó là hợp lệ (vì chuỗi đó khác null).
+
+Không chặn được request từ Postman gây lỗi 500: Trong UserController, tham số AddressDto thiếu
+annotation @Valid (hoặc @Validated). Khi thiếu annotation này, Spring sẽ không kích hoạt tiến trình
+kiểm tra (trigger validation) khi nhận request. Dẫn đến việc DTO mang dữ liệu lỗi đi thẳng vào bên trong
+controller. Khi logic database xử lý dữ liệu bị thiếu này, nó sẽ ném ra các exception như NullPointerException
+hoặc lỗi constraint của Database, làm server văng lỗi HTTP 500 (Internal Server Error) thay vì báo HTTP 400
+(Bad Request).
